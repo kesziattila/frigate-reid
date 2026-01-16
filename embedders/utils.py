@@ -55,10 +55,23 @@ def load_model_weights(
         return state_dict, num_classes, pretrained
 
     try:
-        state_dict = torch.load(resolved_path, map_location=device)
-        if isinstance(state_dict, dict) and 'state_dict' in state_dict:
-            state_dict = state_dict['state_dict']
+        checkpoint = torch.load(resolved_path, map_location=device)
+        if isinstance(checkpoint, dict):
+            if 'state_dict' in checkpoint:
+                state_dict = checkpoint['state_dict']
+            elif 'model' in checkpoint:
+                state_dict = checkpoint['model']
+            else:
+                state_dict = checkpoint
+        else:
+            state_dict = checkpoint
 
+        # Handle 'backbone.' prefix (common in some AGW/FastReID models)
+        state_dict = {
+            k.replace('backbone.', '', 1): v for k, v in state_dict.items()
+        }
+
+        # Handle 'module.' prefix (common in DataParallel checkpoints)
         state_dict = {
             k.replace('module.', '', 1): v for k, v in state_dict.items()
         }
@@ -68,6 +81,12 @@ def load_model_weights(
             state_dict['classifier.weight'] = state_dict.pop('fc.weight')
         if 'fc.bias' in state_dict and 'classifier.bias' not in state_dict:
             state_dict['classifier.bias'] = state_dict.pop('fc.bias')
+
+        # Handle 'heads.classifier' (common in AGW)
+        if 'heads.classifier.weight' in state_dict and 'classifier.weight' not in state_dict:
+            state_dict['classifier.weight'] = state_dict.pop('heads.classifier.weight')
+        if 'heads.classifier.bias' in state_dict and 'classifier.bias' not in state_dict:
+            state_dict['classifier.bias'] = state_dict.pop('heads.classifier.bias')
 
         classifier_weight = state_dict.get('classifier.weight')
         if classifier_weight is not None:

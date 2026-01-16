@@ -48,10 +48,13 @@ class BaseEmbedder(ABC):
         other_scores = [self.compute_similarity(query_emb, emb) for emb in other_embs]
         other_scores.sort(reverse=True)
         
-        # Take top 3 other similarities
-        top_others = other_scores[:3]
+        # Take top 5 other similarities if available
+        k = min(5, len(other_scores))
+        top_others = other_scores[:k]
         avg_top_others = sum(top_others) / len(top_others)
         
-        # Combine best score with average of others (50/50 weighted average)
-        refined_score = (best_score * 0.5 + avg_top_others * 0.5)
+        # Strict refinement: we require consistent high similarity across multiple images.
+        # This significantly reduces false positives (inter-person matches).
+        # We use a 30/70 weighting to favor consistency over a single best match.
+        refined_score = (best_score * 0.3 + avg_top_others * 0.7)
         return refined_score
