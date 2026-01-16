@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+paho-mqtt
+opencv-python
+numpy
+requests
+torch
+torchvision
+pillow
+torchreid
+
+scipy
+gdown
+tensorboard

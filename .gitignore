@@ -1,0 +1,6 @@
+/embeddings.json
+/debug/
+/.venv/
+/.idea/
+/snapshots/
+/*.iml

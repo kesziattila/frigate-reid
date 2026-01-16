@@ -1,0 +1,6 @@
+GET http://127.0.0.1:5000/api/test2/latest.jpg
+
+Response Headers
+
+x-frigate-frame-time: 1768217687.897656
+x-frigate-objects: {"1768217682.2865-z62gzj": {"id": "1768217682.2865-z62gzj", "camera": "test2", "frame_time": 1768217687.897656, "snapshot": {"frame_time": 1768217687.897656, "box": [427, 363, 715, 931], "area": 163584, "region": [269, 242, 1069, 1042], "score": 0.6640625, "attributes": [], "current_estimated_speed": 0, "velocity_angle": 0, "recognized_license_plate": null, "recognized_license_plate_score": null}, "label": "person", "sub_label": ["Ati", "0.86"], "top_score": 0.76171875, "false_positive": false, "start_time": 1768217682.2865, "end_time": null, "score": 0.6640625, "box": [427, 363, 715, 931], "area": 163584, "ratio": 0.5070422535211268, "region": [269, 242, 1069, 1042], "active": true, "stationary": false, "motionless_count": 0, "position_changes": 1, "current_zones": ["livingroom"], "entered_zones": ["livingroom", "workroom"], "has_clip": false, "has_snapshot": true, "attributes": {}, "current_attributes": [], "pending_loitering": false, "max_severity": "alert", "current_estimated_speed": 0, "average_estimated_speed": 0, "velocity_angle": 0, "recognized_license_plate": null}}
