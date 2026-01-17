@@ -1,0 +1,28 @@
+mqtt:
+  broker: "127.0.0.1"
+  port: 1883
+  topic: "frigate/events"
+  user: "frigate"
+  password: "your_password"
+
+frigate:
+  url: "http://127.0.0.1:5000"
+  face_threshold: 0.9
+
+storage:
+  file: "embeddings.json"
+  snapshots_dir: "snapshots"
+
+recognition:
+  match_threshold: 0.7
+  sub_label_skip_seconds: 3.0
+
+models:
+  embedder_model_name: "osnet_ain_x1_0"
+  model_weights_path: "osnet_ain_x1_0_msmt17_256x128_amsgrad_ep50_lr0.0015_coslr_b64_fb10_softmax_labsmth_flip_jitter.pth"
+  resnet50_ibn_a_weights_path: "resnet50_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth"
+
+debug:
+  save_images: true
+  save_headers: false
+  dir: "debug"

@@ -4,6 +4,7 @@ import time
 import hashlib
 import numpy as np
 import logging
+from config import SNAPSHOTS_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -11,7 +12,7 @@ class EmbeddingStore:
     def __init__(self, storage_file, embedder):
         self.storage_file = storage_file
         self.embedder = embedder
-        self.snapshots_dir = "snapshots"
+        self.snapshots_dir = SNAPSHOTS_DIR
         os.makedirs(self.snapshots_dir, exist_ok=True)
         self.entries = []  # List of dicts: {'embedding': ..., 'sub_label': ..., 'image_path': ...}
         self.image_hashes = set()

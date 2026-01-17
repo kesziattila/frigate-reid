@@ -5,6 +5,7 @@ import numpy as np
 import logging
 from PIL import Image
 from datetime import datetime
+from config import DEBUG_SAVE_IMAGES, DEBUG_SAVE_HEADERS, DEBUG_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,9 @@ def _save_with_exif(image_cv, path, camera=None):
 
 def save_debug_image(image, sub_label, confidence, event_id, camera=None):
     """Save an image with sub-label and confidence text."""
-    debug_dir = "debug"
+    if not DEBUG_SAVE_IMAGES:
+        return
+    debug_dir = DEBUG_DIR
     os.makedirs(debug_dir, exist_ok=True)
     
     img_copy = image.copy()
@@ -48,7 +51,9 @@ def save_debug_image(image, sub_label, confidence, event_id, camera=None):
 
 def save_comparison_debug_image(current_image, match_data, match_confidence, event_id, camera=None):
     """Save a side-by-side comparison of original(s) and current matched image."""
-    debug_dir = "debug"
+    if not DEBUG_SAVE_IMAGES:
+        return
+    debug_dir = DEBUG_DIR
     os.makedirs(debug_dir, exist_ok=True)
     
     if isinstance(match_data, tuple):
@@ -116,7 +121,9 @@ def save_comparison_debug_image(current_image, match_data, match_confidence, eve
 
 def save_snapshot_debug_image(full_image, cropped_image, event_id, frame_time, probability=None, camera=None):
     """Save the full snapshot and the cropped object for debug purposes."""
-    debug_dir = os.path.join("debug", "snapshots")
+    if not DEBUG_SAVE_IMAGES:
+        return
+    debug_dir = os.path.join(DEBUG_DIR, "snapshots")
     os.makedirs(debug_dir, exist_ok=True)
     
     # Save full image
@@ -131,6 +138,24 @@ def save_snapshot_debug_image(full_image, cropped_image, event_id, frame_time, p
     _save_with_exif(cropped_image, crop_path, camera)
     
     logger.info(f"Saved snapshot debug images to {debug_dir} (event: {event_id}, prob: {probability})")
+
+def save_header_debug(all_objects, event_id, frame_time):
+    """Save the x-frigate-objects header to a JSON file for debug purposes."""
+    if not DEBUG_SAVE_HEADERS:
+        return
+    debug_dir = os.path.join(DEBUG_DIR, "headers")
+    os.makedirs(debug_dir, exist_ok=True)
+    
+    import json
+    filename = f"{event_id}_{frame_time}_headers.json"
+    path = os.path.join(debug_dir, filename)
+    
+    try:
+        with open(path, 'w') as f:
+            json.dump(all_objects, f, indent=2)
+        logger.info(f"Saved header debug to {path}")
+    except Exception as e:
+        logger.error(f"Failed to save header debug to {path}: {e}")
 
 def _format_occurrence_time(ts):
     try:

@@ -4,3 +4,5 @@
 /.idea/
 /snapshots/
 /*.iml
+/test/faces/
+/config.yaml

@@ -16,41 +16,29 @@ from debug_utils import (
     save_debug_image,
     save_comparison_debug_image,
     save_snapshot_debug_image,
+    save_header_debug,
     log_decision
 )
+import config
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 # Configuration
-# MQTT_BROKER = os.getenv("MQTT_BROKER", "127.0.0.1")
-MQTT_BROKER = os.getenv("MQTT_BROKER", "127.0.0.1")
-MQTT_PORT = int(os.getenv("MQTT_PORT", 1883))
-MQTT_TOPIC = os.getenv("MQTT_TOPIC", "frigate/events")
-MQTT_USER = os.getenv("MQTT_USER", "frigate")
-MQTT_PASSWORD = os.getenv("MQTT_PASSWORD", "your_password")
-FRIGATE_URL = os.getenv("FRIGATE_URL", "http://127.0.0.1:5000")
-# FRIGATE_URL = os.getenv("FRIGATE_URL", "http://127.0.0.1:5000")
-MATCH_THRESHOLD = float(os.getenv("MATCH_THRESHOLD", 0.7))
-STORAGE_FILE = os.getenv("STORAGE_FILE", "embeddings.json")
-SUB_LABEL_SKIP_SECONDS = float(os.getenv("SUB_LABEL_SKIP_SECONDS", 3.0))
-FRIGATE_FACE_THRESHOLD = float(os.getenv("FRIGATE_FACE_THRESHOLD", 0.9))
-MODEL_WEIGHTS_PATH = os.getenv(
-    "MODEL_WEIGHTS_PATH",
-    os.path.join(
-        os.path.dirname(__file__),
-        "osnet_ain_x1_0_msmt17_256x128_amsgrad_ep50_lr0.0015_coslr_b64_fb10_softmax_labsmth_flip_jitter.pth",
-    ),
-)
-EMBEDDER_MODEL_NAME = os.getenv("EMBEDDER_MODEL_NAME", "osnet_ain_x1_0")
-# RESNET50_IBN_A_WEIGHTS_PATH = os.getenv("RESNET50_IBN_A_WEIGHTS_PATH")
-RESNET50_IBN_A_WEIGHTS_PATH = os.getenv("RESNET50_IBN_A_WEIGHTS_PATH",
-    os.path.join(
-        os.path.dirname(__file__),
-        "resnet50_msmt17_combineall_256x128_amsgrad_ep150_stp60_lr0.0015_b64_fb10_softmax_labelsmooth_flip_jitter.pth",
-        # "r50_ibn_a.pth",
-    ))
+MQTT_BROKER = config.MQTT_BROKER
+MQTT_PORT = config.MQTT_PORT
+MQTT_TOPIC = config.MQTT_TOPIC
+MQTT_USER = config.MQTT_USER
+MQTT_PASSWORD = config.MQTT_PASSWORD
+FRIGATE_URL = config.FRIGATE_URL
+MATCH_THRESHOLD = config.MATCH_THRESHOLD
+STORAGE_FILE = config.STORAGE_FILE
+SUB_LABEL_SKIP_SECONDS = config.SUB_LABEL_SKIP_SECONDS
+FRIGATE_FACE_THRESHOLD = config.FRIGATE_FACE_THRESHOLD
+MODEL_WEIGHTS_PATH = config.MODEL_WEIGHTS_PATH
+EMBEDDER_MODEL_NAME = config.EMBEDDER_MODEL_NAME
+RESNET50_IBN_A_WEIGHTS_PATH = config.RESNET50_IBN_A_WEIGHTS_PATH
 
 # Global state for person counts per camera
 # If a camera is not yet known, we assume there is more than 1 person
@@ -242,6 +230,8 @@ def on_message(client, userdata, msg):
             if not image_content:
                 logger.warning(f"Failed to fetch latest frame for camera {camera}")
                 return
+
+            save_header_debug(all_objects, event_id, latest_frame_time)
 
             if not header_obj_data:
                 logger.warning(f"Event {event_id} not found in latest frame headers for camera {camera}. Skipping frame.")
